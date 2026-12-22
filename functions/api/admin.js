@@ -36,13 +36,13 @@ export async function onRequest({request,env}){
     }
     if(request.method==="POST"&&body.action==="logout")return json({ok:true},200,{"set-cookie":COOKIE+"=; HttpOnly; Secure; SameSite=Strict; Path="+COOKIE_PATH+"; Max-Age=0"});
     if(request.method==="GET"&&!await validSession(request,env)){
-      const [settings,rewards,requests]=await Promise.all([db(env,"app_settings?select=id,spin_mode,daily_spin_limit,minimum_redeem_points&id=eq.1"),db(env,"rewards?select=id,title,description,icon,reward_type,points_value,weight,active&active=eq.true&order=created_at"),db(env,"redemption_requests?select=id,display_name,points_requested,status,created_at&order=created_at.desc&limit=100")]);
-      return json({settings:settings?.[0]||{spin_mode:"limited",daily_spin_limit:50},rewards:rewards||[],requests:requests||[]});
+      const [settings,rewards]=await Promise.all([db(env,"app_settings?select=id,spin_mode,daily_spin_limit,minimum_redeem_points&id=eq.1"),db(env,"rewards?select=id,title,description,icon,reward_type,points_value,weight,active&active=eq.true&order=created_at")]);
+      return json({settings:settings?.[0]||{spin_mode:"limited",daily_spin_limit:50},rewards:rewards||[]});
     }
     if(!await validSession(request,env))return json({error:"Admin session required."},401);
     if(request.method==="GET"){
-      const [settings,rewards]=await Promise.all([db(env,"app_settings?select=id,spin_mode,daily_spin_limit,minimum_redeem_points&id=eq.1"),db(env,"rewards?select=id,title,description,icon,reward_type,points_value,weight,active&active=eq.true&order=created_at")]);
-      return json({settings:settings?.[0]||{spin_mode:"limited",daily_spin_limit:50},rewards:rewards||[]});
+      const [settings,rewards,requests]=await Promise.all([db(env,"app_settings?select=id,spin_mode,daily_spin_limit,minimum_redeem_points&id=eq.1"),db(env,"rewards?select=id,title,description,icon,reward_type,points_value,weight,active&active=eq.true&order=created_at"),db(env,"redemption_requests?select=id,display_name,points_requested,status,created_at&order=created_at.desc&limit=100")]);
+      return json({settings:settings?.[0]||{spin_mode:"limited",daily_spin_limit:50},rewards:rewards||[],requests:requests||[]});
     }
     if(request.method==="POST"&&body.action==="saveMinimumRedeem"){
       const minimum=Math.max(0,Math.min(1000000000,Math.floor(Number(body.minimum_redeem_points)||0)));
