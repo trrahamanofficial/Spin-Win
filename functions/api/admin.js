@@ -35,6 +35,10 @@ export async function onRequest({request,env}){
       return json({ok:true},200,{"set-cookie":COOKIE+"="+exp+"."+sig+"; HttpOnly; Secure; SameSite=Strict; Path="+COOKIE_PATH+"; Max-Age=3600"});
     }
     if(request.method==="POST"&&body.action==="logout")return json({ok:true},200,{"set-cookie":COOKIE+"=; HttpOnly; Secure; SameSite=Strict; Path="+COOKIE_PATH+"; Max-Age=0"});
+    if(request.method==="GET"&&!await validSession(request,env)){
+      const [settings,rewards]=await Promise.all([db(env,"app_settings?select=id,spin_mode,daily_spin_limit&id=eq.1"),db(env,"rewards?select=id,title,description,icon,reward_type,points_value,weight,active&active=eq.true&order=created_at")]);
+      return json({settings:settings?.[0]||{spin_mode:"limited",daily_spin_limit:50},rewards:rewards||[]});
+    }
     if(!await validSession(request,env))return json({error:"Admin session required."},401);
     if(request.method==="GET"){
       const [settings,rewards]=await Promise.all([db(env,"app_settings?select=id,spin_mode,daily_spin_limit&id=eq.1"),db(env,"rewards?select=id,title,description,icon,reward_type,points_value,weight,active&active=eq.true&order=created_at")]);
