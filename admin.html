@@ -29,7 +29,7 @@
 const SUPABASE_URL='https://abyvgkamlpcqxdbkbzwg.supabase.co';
 const SUPABASE_KEY='sb_publishable_F-0ZQdm_kpvDKkBcwk5ztQ_beYwg7rI';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);const cleanPath=location.pathname.replace(/\/+$/,'').toLowerCase();const adminRoute=cleanPath==='/admin'||cleanPath==='/admin.html'||cleanPath==='/admin/index.html'||cleanPath.startsWith('/admin/')||new URLSearchParams(location.search).get('admin')==='1';
+const $=id=>document.getElementById(id);const adminRoute=true;
 let session=null, profile=null, rewards=[], isSignup=false, isAdmin=false, spinning=false, guestLocal=false, appSettings={spin_mode:'limited',daily_spin_limit:50,minimum_redeem_points:5000};
 const wheel=$('wheel');let wheelRotation=0;async function animateWheelTo(index,total){const step=360/total;const desired=(360-(index*step+step/2)+360)%360;const current=((wheelRotation%360)+360)%360;const delta=(desired-current+360)%360;wheelRotation+=360*8+delta;wheel.style.transform='rotate('+wheelRotation+'deg)';await new Promise(resolve=>setTimeout(resolve,6300));}
 const fallback=[{title:'10 Points',icon:'🪙',reward_type:'points',points_value:10},{title:'25 Points',icon:'💎',reward_type:'points',points_value:25},{title:'Lucky Star',icon:'🌟',reward_type:'badge'},{title:'Digital Surprise',icon:'🎁',reward_type:'digital'},{title:'50 Points',icon:'✨',reward_type:'points',points_value:50},{title:'Spin Champion',icon:'👑',reward_type:'badge'},{title:'Mystery Badge',icon:'🎊',reward_type:'badge'},{title:'100 Points',icon:'🏆',reward_type:'points',points_value:100}];
