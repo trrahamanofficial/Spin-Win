@@ -33,7 +33,7 @@ export async function onRequest({request,env}){
         if(!/^\d{8}$/.test(pin)||!env.ADMIN_PASSWORD||pin!==env.ADMIN_PASSWORD)return json({error:"Incorrect 8-digit PIN."},401);
         const exp=String(Math.floor(Date.now()/1000)+3600);
         const sig=await signature(exp,env.ADMIN_PASSWORD);
-        return json({ok:true},{headers:{}}.status||200,{"set-cookie":COOKIE+"="+exp+"."+sig+"; HttpOnly; Secure; SameSite=Strict; Path="+COOKIE_PATH+"; Max-Age=3600"});
+        return json({ok:true},200,{"set-cookie":COOKIE+"="+exp+"."+sig+"; HttpOnly; Secure; SameSite=Strict; Path="+COOKIE_PATH+"; Max-Age=3600"});
       }
       if(body.action==="logout")return json({ok:true},200,{"set-cookie":COOKIE+"=; HttpOnly; Secure; SameSite=Strict; Path="+COOKIE_PATH+"; Max-Age=0"});
     }
