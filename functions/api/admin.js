@@ -26,23 +26,20 @@ async function db(env,path,method="GET",body){
 }
 export async function onRequest({request,env}){
   try{
-    if(request.method==="POST"){
-      const body=await request.json().catch(()=>({}));
-      if(body.action==="login"){
-        const pin=String(body.pin||"");
-        if(!/^\d{8}$/.test(pin)||!env.ADMIN_PASSWORD||pin!==env.ADMIN_PASSWORD)return json({error:"Incorrect 8-digit PIN."},401);
-        const exp=String(Math.floor(Date.now()/1000)+3600);
-        const sig=await signature(exp,env.ADMIN_PASSWORD);
-        return json({ok:true},200,{"set-cookie":COOKIE+"="+exp+"."+sig+"; HttpOnly; Secure; SameSite=Strict; Path="+COOKIE_PATH+"; Max-Age=3600"});
-      }
-      if(body.action==="logout")return json({ok:true},200,{"set-cookie":COOKIE+"=; HttpOnly; Secure; SameSite=Strict; Path="+COOKIE_PATH+"; Max-Age=0"});
+    const body=request.method==="GET"?{}:await request.json().catch(()=>({}));
+    if(request.method==="POST"&&body.action==="login"){
+      const pin=String(body.pin||"");
+      if(!/^\d{8}$/.test(pin)||!env.ADMIN_PASSWORD||pin!==env.ADMIN_PASSWORD)return json({error:"Incorrect 8-digit PIN."},401);
+      const exp=String(Math.floor(Date.now()/1000)+3600);
+      const sig=await signature(exp,env.ADMIN_PASSWORD);
+      return json({ok:true},200,{"set-cookie":COOKIE+"="+exp+"."+sig+"; HttpOnly; Secure; SameSite=Strict; Path="+COOKIE_PATH+"; Max-Age=3600"});
     }
+    if(request.method==="POST"&&body.action==="logout")return json({ok:true},200,{"set-cookie":COOKIE+"=; HttpOnly; Secure; SameSite=Strict; Path="+COOKIE_PATH+"; Max-Age=0"});
     if(!await validSession(request,env))return json({error:"Admin session required."},401);
     if(request.method==="GET"){
       const [settings,rewards]=await Promise.all([db(env,"app_settings?select=id,spin_mode,daily_spin_limit&id=eq.1"),db(env,"rewards?select=id,title,description,icon,reward_type,points_value,weight,active&active=eq.true&order=created_at")]);
       return json({settings:settings?.[0]||{spin_mode:"limited",daily_spin_limit:50},rewards:rewards||[]});
     }
-    const body=await request.json().catch(()=>({}));
     if(request.method==="POST"&&body.action==="saveSettings"){
       const mode=body.spin_mode==="unlimited"?"unlimited":"limited";
       const limit=Math.max(1,Math.min(100000,Math.floor(Number(body.daily_spin_limit)||1)));
